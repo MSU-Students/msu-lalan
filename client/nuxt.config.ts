@@ -1,4 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import clientPackage from './package.json';
 import { MAP_TILE_CACHE_NAME } from './utils/map-tile-cache';
 
 export default defineNuxtConfig({
@@ -28,7 +29,7 @@ export default defineNuxtConfig({
     registerType: 'autoUpdate',
     manifest: {
       name: 'MSU Lalan - Campus Navigation & Directory',
-      short_name: 'MSU Lalan',
+      short_name: 'MSU Lalan v' + clientPackage.version, 
       description: 'Mindanao State University Main Campus Geospatial Wayfinding & Directory System',
       theme_color: '#800000',
       background_color: '#ffffff',
