@@ -11,6 +11,7 @@
     "esModuleInterop": true,
     "lib": ["ESNext", "DOM"],
     "skipLibCheck": true,
+    "types": ["jest"],
   },
   "exclude": ["node_modules", "dist", ".nuxt", ".output"]
 }
