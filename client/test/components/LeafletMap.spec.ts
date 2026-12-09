@@ -1,9 +1,12 @@
 import { mount, flushPromises } from '@vue/test-utils';
+import { map as createLeafletMap } from 'leaflet';
 import LeafletMap from '../../components/LeafletMap.vue';
 
 const mockMap = {
   setView: jest.fn().mockReturnThis(),
+  setMinZoom: jest.fn().mockReturnThis(),
   on: jest.fn().mockReturnThis(),
+  getBoundsZoom: jest.fn(() => 13),
   getCenter: jest.fn(() => ({ lat: 8.0035, lng: 124.2621 })),
   getZoom: jest.fn(() => 16),
   invalidateSize: jest.fn(),
@@ -57,7 +60,7 @@ describe('LeafletMap', () => {
   it('creates the Leaflet map with the configured center and zoom', async () => {
     const wrapper = mount(LeafletMap, {
       props: {
-        center: { lat: 8.1, lng: 124.4 },
+        center: { lat: 8.001, lng: 124.266 },
         zoom: 13,
         markers: [],
       },
@@ -65,7 +68,18 @@ describe('LeafletMap', () => {
 
     await flushPromises();
 
-    expect(mockMap.setView).toHaveBeenCalledWith([8.1, 124.4], 13);
+    expect(createLeafletMap).toHaveBeenCalledWith(
+      expect.anything(),
+      {
+        maxBounds: [
+          [7.9905, 124.2545],
+          [8.0075, 124.269],
+        ],
+        maxBoundsViscosity: 1,
+      },
+    );
+    expect(mockMap.setMinZoom).toHaveBeenCalledWith(13);
+    expect(mockMap.setView).toHaveBeenCalledWith([8.001, 124.266], 13);
     wrapper.unmount();
   });
 
@@ -90,6 +104,7 @@ describe('LeafletMap', () => {
     expect(observe).toHaveBeenCalledWith(wrapper.find('.z-10').element);
     resizeCallback?.([], {} as ResizeObserver);
     expect(mockMap.invalidateSize).toHaveBeenCalledWith({ pan: false });
+    expect(mockMap.setMinZoom).toHaveBeenCalledWith(13);
 
     wrapper.unmount();
     expect(disconnect).toHaveBeenCalled();
