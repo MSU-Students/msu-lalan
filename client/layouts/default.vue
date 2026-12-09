@@ -61,6 +61,7 @@
         <p>&copy; 2026 Mindanao State University Main Campus, Marawi City. All rights reserved.</p>
         <p class="text-slate-500">MSU Lalan PWA &bullet; Offline-Resilient Geospatial Compass</p>
       </div>
+      {{ version }}
     </footer>
   </div>
 </template>
@@ -68,6 +69,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
+import { version } from '../package.json';
 
 const authStore = useAuthStore();
 const router = useRouter();
