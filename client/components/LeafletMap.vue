@@ -28,9 +28,17 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import type { Map as LeafletMapInstance } from 'leaflet';
+import type {
+  LatLngBoundsExpression,
+  Map as LeafletMapInstance,
+} from 'leaflet';
 import { getMapTileCacheStatus } from '../utils/map-tile-cache';
 import type { CampusMapMarker, MapCoordinates } from '~/types';
+
+const MSU_MAIN_BOUNDS: LatLngBoundsExpression = [
+  [7.9905, 124.2545],
+  [8.0075, 124.269],
+];
 
 const props = defineProps<{
   center: MapCoordinates;
@@ -56,6 +64,9 @@ let cacheStatusTimer: ReturnType<typeof setTimeout> | undefined;
 
 const handleResize = () => {
   mapInstance?.invalidateSize({ pan: false });
+  if (mapInstance) {
+    mapInstance.setMinZoom(mapInstance.getBoundsZoom(MSU_MAIN_BOUNDS));
+  }
 };
 
 const refreshTileCacheStatus = async () => {
@@ -104,21 +115,26 @@ onMounted(async () => {
   const container = mapContainer.value;
   if (!container) return;
 
-  const map = L.map(container).setView(
+  const map = L.map(container, {
+    maxBounds: MSU_MAIN_BOUNDS,
+    maxBoundsViscosity: 1,
+  });
+  mapInstance = map;
+  map.setMinZoom(map.getBoundsZoom(MSU_MAIN_BOUNDS));
+  map.setView(
     [props.center.lat, props.center.lng],
     props.zoom,
   );
-  mapInstance = map;
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-})
-  .on('tileload', scheduleTileCacheStatusRefresh)
-  .on('tileerror', () => {
-    tileLoadErrors.value += 1;
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   })
-  .addTo(map);
+    .on('tileload', scheduleTileCacheStatusRefresh)
+    .on('tileerror', () => {
+      tileLoadErrors.value += 1;
+    })
+    .addTo(map);
 
   props.markers.forEach((marker) => {
     L.marker(marker.coords)
