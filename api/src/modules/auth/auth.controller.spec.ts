@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
   ValidationPipe,
 } from '@nestjs/common';
+import { ExecutionContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule, JwtService } from '@nestjs/jwt';
@@ -16,6 +17,7 @@ import { AuthService } from './auth.service';
 import { GoogleAuthGuard } from './guards/google-auth.guard';
 import { RolesGuard } from './guards/roles.guard';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { UserRole } from '../users/entities/user.entity';
 
 describe('AuthController', () => {
   let app: INestApplication;
@@ -58,7 +60,23 @@ describe('AuthController', () => {
         { provide: GoogleAuthGuard, useValue: { canActive: () => true } },
         { provide: RolesGuard, useValue: { canActive: () => true } },
       ],
-    });
+    })
+
+    .overrideGuard(GoogleAuthGuard)
+    .useValue({
+      canActivate: (context: ExecutionContext) => {
+        const req = context.switchToHttp().getRequest();
+        if (!req.query?.error) {
+          req.user = {
+            id: 'user-1',
+            email: 'student@msumain.edu.ph',
+            role: UserRole.GENERAL_USER,
+            isInstitutionalEmail: true,
+          };
+        }
+        return true;
+      },
+    })
 
     const module = await testingModule.compile();
 
