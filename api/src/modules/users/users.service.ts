@@ -1,10 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DeepPartial, Repository } from 'typeorm';
-import { User } from './entities/user.entity';
+import { User, UserRole } from './entities/user.entity';
+import { ChangeRoleDto } from './dto/change-role.dto';
 
 @Injectable()
 export class UsersService {
+  async changeRole(changeroledto: ChangeRoleDto) {
+    const user = await this.findByEmail(changeroledto.email);
+    if(user){
+      user.role = changeroledto.role;
+      return this.save(user);
+    }
+    
+  }
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
