@@ -356,6 +356,21 @@ curl -X POST http://localhost:3001/api/v1/auth/register \
    - **Backend API**: `http://localhost:3001/api/v1`
    - **Swagger OpenAPI Documentation**: `http://localhost:3001/docs`
 
+### 7.3 Establishment Listing API
+
+The public `GET /api/v1/directory/establishments` endpoint returns a paginated list of establishments, including archived records.
+
+- Query parameters: `page` (default `1`) and `pageSize` (default `20`, maximum `100`). Both must be positive integers.
+- Results are ordered by establishment name and then ID.
+- Each item includes its ID, name, category name, location (building, floor, room, and entrance coordinates), nullable description, and status (`ACTIVE` or `ARCHIVED`).
+- The response includes `pagination` metadata (`page`, `pageSize`, `totalItems`, and `totalPages`). An empty listing returns HTTP `200`, `data: []`, and zero totals.
+
+Example:
+
+```bash
+curl 'http://localhost:3001/api/v1/directory/establishments?page=1&pageSize=20'
+```
+
 ---
 
 ## 8. Testing Guide (Jest + TypeScript)
