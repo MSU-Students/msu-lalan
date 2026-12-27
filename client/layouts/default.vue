@@ -20,7 +20,12 @@
 
           <template v-if="authStore.isAuthenticated">
             <div class="flex items-center space-x-2 bg-msu-maroon-dark px-3 py-1.5 rounded-lg border border-red-900/50">
-              <span class="text-xs text-white font-medium">{{ authStore.displayName }}</span>
+              <NuxtLink to="/profile" title="My Profile" class="flex items-center space-x-2 hover:opacity-80">
+                <span class="w-7 h-7 rounded-full bg-msu-gold text-msu-maroon text-xs font-bold flex items-center justify-center">
+                    {{ initials }}
+                </span>
+                <span class="hidden sm:inline text-xs text-white font-medium">{{ authStore.displayName }}</span>
+              </NuxtLink>
               <span class="text-[10px] uppercase tracking-wider bg-msu-gold text-slate-900 px-1.5 py-0.5 rounded font-bold">
                 {{ authStore.user?.role || 'USER' }}
               </span>
@@ -66,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 
@@ -73,6 +79,10 @@ const authStore = useAuthStore();
 const router = useRouter();
 const config = useRuntimeConfig();
 const apiBaseUrl = config.public.apiBaseUrl;
+const initials = computed(() => {
+  const user = authStore.user;
+  return ((user?.firstName?.[0] ?? '') + (user?.lastName?.[0] ?? '')).toUpperCase() || '?';
+});
 
 async function logout() {
   await authStore.logout(apiBaseUrl);
